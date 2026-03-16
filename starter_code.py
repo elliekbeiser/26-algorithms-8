@@ -35,9 +35,18 @@ def lcs_recursive(seq1, seq2):
     # Hint: If last characters match, LCS length = 1 + LCS of remaining sequences
     # Hint: If last characters don't match, try removing last char from each sequence, take max
     
-    pass  # Delete this and write your code
-
-
+    # base case if empty
+    if not seq1 or not seq2:
+        return 0
+    
+    # if last char match
+    if seq1[-1] == seq2[-1]:
+        return 1 + lcs_recursive(seq1[:-1], seq2[:-1])
+    
+    # no match on last char
+    else:
+        return max(lcs_recursive(seq1[:-1], seq2), lcs_recursive(seq1, seq2[:-1]))
+    
 # ============================================================================
 # PART 2: MEMOIZATION (TOP-DOWN WITH CACHING)
 # ============================================================================
@@ -64,8 +73,34 @@ def lcs_memoization(seq1, seq2):
     # Hint: Use tuple of (i, j) as key where i, j are positions in sequences
     # Hint: Check cache before computing, store result before returning
     # Hint: You may want to create a helper function that takes indices
+
+    # store results
+    dict = {} 
+
+    # helper function to simply
+    def helper(i, j):
+        # base case bounds
+        if i <0 or j < 0:
+            return 0
+        
+        # check for the result
+        if (i, j)in dict:
+            return dict[(i, j)]
+        
+        # if char match
+        if seq1[i] == seq2[j]:
+            result = 1 + helper(i - 1, j - 1)
+        
+        # no match
+        else:
+            result = max(helper(i - 1, j), helper(i, j - 1))
+
+        # store result
+        dict[(i, j)] = result
+        return result
     
-    pass  # Delete this and write your code
+    # start from last position
+    return helper(len(seq1)- 1, len(seq2) - 1)
 
 
 # ============================================================================
@@ -96,8 +131,23 @@ def lcs_tabulation(seq1, seq2):
     # Hint: If characters match: dp[i][j] = dp[i-1][j-1] + 1
     # Hint: If characters don't match: dp[i][j] = max(dp[i-1][j], dp[i][j-1])
     
-    pass  # Delete this and write your code
+    # get lengths
+    len1, len2 = len(seq1), len(seq2)
 
+    # create table len(seq1) X len(seq2)
+    table = [[0] * (len2 + 1) for _ in range(len1 + 1)]
+
+    # data into table
+    for i in range(1, len1 + 1):
+        for j in range(1, len2 + 1):
+            # do they match
+            if seq1[i - 1] == seq2[j - 1]:
+                table[i][j] = table[i - 1][j - 1] +1
+            # do not match
+            else:
+                table[i][j] = max(table[i - 1][j], table[i][j - 1])
+
+    return table[len1][len2]
 
 # ============================================================================
 # TESTING & TIMING
@@ -240,8 +290,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_small_cases()
-    # time_recursive()
-    # compare_all_approaches()
+    test_small_cases()
+    #time_recursive()
+    compare_all_approaches()
     
     print("\n⚠ Uncomment the test functions in the main block to run tests!")
